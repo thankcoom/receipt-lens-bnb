@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receipt Lens · AnomaPay privacy rehearsal</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f2ea;color:#162c29;font:16px/1.5 system-ui;margin:0}main{max-width:1050px;margin:auto;padding:30px 5%}header,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #b8c6b9;padding-bottom:18px}small,.tag,header{font:600 12px/1.5 monospace;letter-spacing:.08em;text-transform:uppercase}.tag{border-radius:6px;background:#dce7ce;padding:6px 10px}h1{font:normal clamp(38px,6vw,67px)/1.03 Georgia,serif;letter-spacing:-.035em;margin:39px 0 13px}h2{font-size:24px;line-height:1.2;margin:12px 0}p{margin:10px 0 20px;max-width:68ch}nav{margin:26px 0 16px;gap:6px}button{border:1px solid #9db1a4;color:#173d32;background:transparent;border-radius:8px;padding:13px;cursor:pointer;font:600 15px system-ui}nav button{flex:auto}button:hover{border-color:#143c33}button[aria-pressed=true],button.primary{background:#173d32;color:white}button:focus-visible,a:focus-visible{outline:3px solid #dc8232;outline-offset:3px}section{display:grid;grid-template-columns:1fr 1fr;gap:18px}article,aside{border-radius:14px;padding:26px;background:white}article{background:#173d32;color:white}article small{color:#b3d6ab}.row{padding:13px 0;border-bottom:1px dashed #5d7b73}.row strong{color:#ceeeaa}.row .hidden{color:#ffcb99}article p{margin:18px 0 0;color:#d1ddd7;font-size:14px}aside button{margin:4px 2px}#answer{font-weight:600}footer{font-size:14px;margin:24px 0;color:#415c53}a{color:inherit}details{margin-bottom:15px}summary{cursor:pointer}li{margin:5px 0}@media(max-width:720px){section{grid-template-columns:1fr}main{padding:18px}article,aside{padding:18px}}
+[hidden]{display:none!important}
+#views{margin:8px 0 10px;display:flex;gap:6px;flex-wrap:wrap}#views button{font-size:13px;background:transparent;color:white;padding:8px}#views button[aria-pressed=true]{background:#ceeeaa;color:#173d32;border-color:#ceeeaa}#views button:disabled{display:none}
+#curtain{padding:25px 0;color:#dce7ce;border-block:1px dashed #5d7b73}
+#veil,#export{font-size:13px;padding:8px 12px}#veil{background:#ceeeaa;color:#173d32;margin-top:8px}
+#result{border-left:4px solid #173d32;background:#e5ecd9;margin-top:18px;padding:16px 20px}#result p{margin-bottom:8px}
+#result h2{font-family:Georgia,serif;font-weight:normal}
+#next{margin:6px 0}#check{margin:5px 0;padding:14px 0;border-top:1px solid #c6d3cf}
+#check button{width:100%;text-align:left;margin:4px 0}
+#check strong{display:block;margin-bottom:6px}
+#next:focus-visible, #veil:focus-visible{outline-color:#df7316}
+#answer:empty{margin:0}
+</style></head>
+<body><main>
+<header><span>◉ Receipt Lens</span><span class="tag">BNB Smart Chain · Simulation only</span></header>
+<h1>Who can see this payment?</h1>
+<p>A studio owes a freelance designer 120 USDC. Follow the same fictional invoice across three AnomaPay steps. Compare what an outside observer sees with what the people involved already know.</p>
+<nav aria-label="Payment stage" id="steps"></nav>
+<section>
+<article><small id="viewTitle">AnomaPay · teaching view</small><h2 id="stage"></h2>
+<div id="curtain">Predict what the public ledger shows. Answer the question or reveal the evidence to explore without a score.</div>
+<div id="views" hidden><button id="public">Public ledger</button><button id="operator">Proving service</button><button id="studio">Studio records</button></div>
+<div id="rows"></div><p id="note"></p><button id="veil">Reveal evidence · unscored</button></article>
+<aside><small id="score"></small><h2 id="question"></h2>
+<div id="choices"><button id="yes">Yes</button> <button id="no">No</button></div>
+<p id="answer" role="status"></p><button id="next" class="primary"></button></aside>
+</section>
+<div id="result" hidden><small>Knowledge check · new example</small><h2>Can you explain it to a client?</h2>
+<div id="check"><strong>A musician receives a shielded payment. Which statement is accurate?</strong>
+<button id="all">No service sees any details during processing.</button>
+<button id="some">The public ledger hides the internal amount, but a proving service may process it.</button>
+<button id="publicAll">Anyone can read the internal amount on the public ledger.</button></div>
+<p id="summary" role="status"></p><button id="export" hidden>Download learning record (.txt)</button></div>
+<footer>
+<details><summary>Where privacy ends</summary><p>The parties can still share receipts. Processing services may see transaction metadata or witness data for a specific request. The questions cover public ledger visibility and the processing boundary. Studio records are a fictional illustration. It does not evaluate correlations or service logs. A simulated invoice is never submitted.</p></details>
+Based on Anoma’s <a href="https://docs.anoma.net/anoma-pay-introduction">introduction</a>, <a href="https://docs.anoma.net/anoma-pay-privacy-guarantees">privacy guarantees</a> and <a href="https://docs.anoma.net/anoma-pay-trust-model">trust model</a>. Independent educational prototype. No wallet, live API, storage or payment required.
+</footer></main>
+<script type="module">
+const lessons=[
+ {title:'Shield',heading:'The studio deposits funds',rows:[['Funding address','Visible'],['Pool balance','Visible'],['Individual pool ownership','Shielded']],note:'A public address touches the deposit boundary. Inside the shared pool, the public total does not identify each owner.',q:'Can an observer see the deposit address?',yes:true,why:'The address that interacts with the forwarder is public at deposit.'},
+ {title:'Pay inside',heading:'The designer is paid',rows:[['Sender address','Shielded'],['Recipient address','Shielded'],['120 USDC amount','Shielded'],['Protocol activity','Visible']],note:'The 120 USDC label comes from the fictional invoice. A public observer sees protocol activity without this invoice detail.',q:'Can an observer read the invoice amount from this shielded transfer?',yes:false,why:'The internal payment hides the amount on the public ledger. The studio and designer still know the invoice.'},
+ {title:'Unshield',heading:'The designer withdraws',rows:[['Withdrawal address','Visible'],['Prior internal recipient','Shielded'],['Internal payment amount','Shielded']],note:'The destination is public at withdrawal. A person who sees it does not automatically receive the internal payment record.',q:'Does the destination address stay hidden at withdrawal?',yes:false,why:'The exit address is public. Keep that boundary in mind when explaining a payment to a client.'}
+]
+const el=id=>document.getElementById(id)
+let index=0
+const attempts=new Map()
+const revealed=new Set()
+let followup=null
+let view='public'
+const extra={
+ operator:{rows:[['Sender and recipient','Processed'],['Asset and amount','Processed'],['Spending authority','Not granted']],note:'The proving service temporarily processes details of this request. Public visibility and service visibility differ. This view follows the published AnomaPay trust model.'},
+ studio:{rows:[['Client','Studio'],['Payee','Designer'],['Invoice','120 USDC']],note:'This illustrative record comes from the client’s own books. A shielded payment does not erase contracts, invoices or screenshots.'}
+}
+function reset(){
+ attempts.clear()
+ revealed.clear()
+ followup=null
+ show(0)
+}
+function learningRecord(){
+ const lines=lessons.map((l,n)=>l.title+' — '+(revealed.has(n)?'previewed (unscored)':attempts.get(n)?'correct':'review')+' · '+l.why)
+ return ['Receipt Lens | AnomaPay knowledge check','Fictional invoice. Self-check only. No payment or verified user identity.',...lines,'New example — '+(followup?'correct':'review'),'A prover can process transfer details even when the public ledger does not show them.','https://docs.anoma.net/anoma-pay-trust-model'].join('\n')
+}
+function recap(){
+ const completed=attempts.size===3
+ if(completed && followup===null)el("next").hidden=true
+ else if(completed)el("next").hidden=false
+ el('result').hidden=!completed
+ el('check').hidden=followup!==null
+ el('summary').textContent=followup===null?'':(followup?'Correct. ':'Review the trust boundary. ')+'A proving service can process details hidden from an outside observer. Compare the two views in step 2.'
+ el('export').hidden=followup===null
+}
+function show(i,mode="public"){
+ view=mode
+ index=i
+ const l=lessons[i],done=attempts.has(i)
+ steps.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
+ el('stage').textContent=l.heading
+ el('viewTitle').textContent=done?'AnomaPay · '+el(view).textContent:'AnomaPay · teaching view'
+ el('rows').replaceChildren()
+ const source=extra[view]||l
+ el('curtain').hidden=done
+ el('veil').hidden=done
+ el('views').hidden=!done
+ for(const id of ['public','operator','studio']){
+  el(id).disabled=id!=='public'&&i!==1
+  el(id).setAttribute('aria-pressed',String(view===id))
+ }
+ for(const [key,value] of (done?source.rows:[])){
+  const line=document.createElement('div'),v=document.createElement('strong')
+  line.className='row';line.textContent=key;v.textContent=value
+  if(value==='Shielded')v.className='hidden'
+  line.append(v);el('rows').append(line)
+ }
+ el('note').textContent=done?source.note:''
+ el('question').textContent=l.q
+ el('score').textContent=attempts.size+' / 3 completed · '+[...attempts.values()].filter(Boolean).length+' correct · '+revealed.size+' previewed'
+ el('choices').hidden=done
+ el('answer').textContent=done?((revealed.has(i)?'Preview. ':attempts.get(i)?'Correct. ':'Review this step. ')+l.why):''
+ el('next').hidden=!done
+ el('next').textContent=attempts.size===3?'Restart lesson':'Next question →'
+ recap()
+}
+const steps=lessons.map((l,i)=>{
+ const b=document.createElement('button');b.textContent='0'+(i+1)+'  '+l.title;b.onclick=()=>show(i);el('steps').append(b);return b
+})
+for(const id of ['yes','no'])el(id).onclick=()=>{
+ if(!attempts.has(index))attempts.set(index,(id==='yes')===lessons[index].yes)
+ show(index)
+}
+el('next').onclick=()=>{
+ if(attempts.size===3)return reset()
+ show(lessons.findIndex((_,i)=>!attempts.has(i)))
+}
+for(const id of ['public','operator','studio'])el(id).onclick=()=>{if(index===1&&attempts.has(1))show(index,id)}
+el('veil').onclick=()=>{
+ if(attempts.has(index))return
+ revealed.add(index)
+ attempts.set(index,null)
+ show(index)
+}
+for(const id of ['all','some','publicAll'])el(id).onclick=()=>{
+ if(attempts.size!==3||followup!==null)return
+ followup=id==='some'
+ recap()
+}
+el('export').onclick=()=>{
+ if(followup===null)return
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([learningRecord()],{type:'text/plain;charset=utf-8'}))
+ link.download='receipt-lens-learning-record.txt'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+show(0)
+</script></body></html>
